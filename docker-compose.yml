@@ -1,0 +1,64 @@
+# Internal deployment: Postgres, a one-off migration step, and the app.
+#   cp .env.example .env   # set AUTH_SECRET and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   docker compose run --rm tools npm run admin:create -- you@company.com "Your Name"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oncall
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: oncall
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncall -d oncall"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgres://oncall:${POSTGRES_PASSWORD}@db:5432/oncall
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgres://oncall:${POSTGRES_PASSWORD}@db:5432/oncall
+      ONCALL_TIMEZONE: ${ONCALL_TIMEZONE:-Europe/London}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgres://oncall:${POSTGRES_PASSWORD}@db:5432/oncall
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      ONCALL_TIMEZONE: ${ONCALL_TIMEZONE:-Europe/London}
+      # Keep false for plain http on an internal network. Set true behind HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
