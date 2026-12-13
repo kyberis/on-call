@@ -66,3 +66,15 @@ Open `http://localhost:3000` (or `APP_PORT` from `.env`). Other people use `http
 - Plain `http` needs `COOKIE_SECURE=false` in `.env`, which is the default there. If you put the app behind HTTPS, set it to `true`.
 - The host firewall must allow the `APP_PORT` port for other machines to connect.
 - Docker Desktop must be running for the app to stay available. For a team, run the compose stack on a server instead.
+
+## Donate
+
+This project is **free**: no paid plans, no subscriptions, no paywalled features. The only way to support it is a voluntary donation. If it's useful to you, you can donate in crypto:
+
+| Network | Address |
+|---|---|
+| Bitcoin (BTC) | `bc1qxgn962xn2lmpuj7fva3p2xch076xceg3zkeaqg` |
+| Ethereum (ETH) | `0xb3992DC41E971311C504800c648b6ECF20C2aD8A` |
+| Solana (SOL) | `4xwvG5AGm1EESzfjMLPbgA5cdPrvi6KgWZX7p2Rp65Nu` |
+
+Send each coin only on its own network, and double-check the address before sending. Donations are voluntary and don't unlock anything; they help keep the software going.
